@@ -1,28 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import ListingForm from "@/components/ListingForm";
 import ListingResult from "@/components/ListingResult";
-
-interface ListingData {
-  title: string;
-  bulletPoints: string[];
-  description: string;
-  keywords: string[];
-}
+import { ListingInput, ListingOutput } from "@/lib/types";
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<ListingData | null>(null);
+  const [result, setResult] = useState<ListingOutput | null>(null);
   const [error, setError] = useState("");
+  const abortRef = useRef<AbortController | null>(null);
 
-  const handleSubmit = async (data: {
-    productName: string;
-    category: string;
-    features: string;
-    targetMarket: string;
-    platform: string;
-  }) => {
+  const handleSubmit = async (data: ListingInput) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError("");
     setResult(null);
@@ -31,11 +24,13 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
+        signal: controller.signal,
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "请求失败");
       setResult(json);
     } catch (e: unknown) {
+      if (e instanceof Error && e.name === "AbortError") return;
       setError(e instanceof Error ? e.message : "生成失败，请重试");
     } finally {
       setLoading(false);
@@ -55,14 +50,14 @@ export default function Home() {
           <ListingForm onSubmit={handleSubmit} loading={loading} />
         </div>
 
-        <div className="bg-gray-50 rounded-xl shadow-sm border p-6">
+        <div className="bg-gray-50 rounded-xl shadow-sm border p-6 min-h-[300px]">
           {error && (
-            <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4">{error}</div>
+            <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4" role="alert">{error}</div>
           )}
           {result ? (
             <ListingResult data={result} />
           ) : (
-            <div className="flex items-center justify-center h-full text-gray-400">
+            <div className="flex items-center justify-center h-full text-gray-400" aria-live="polite">
               {loading ? "AI 正在生成你的英文 Listing..." : "填写左侧商品信息，点击生成"}
             </div>
           )}
