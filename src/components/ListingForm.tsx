@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ListingInput } from "@/lib/types";
-import { MAX_INPUT_LENGTH, MAX_CATEGORY_LENGTH } from "@/lib/constants";
+import { MAX_INPUT_LENGTH, MAX_CATEGORY_LENGTH, VALID_MARKETS, VALID_PLATFORMS } from "@/lib/constants";
 
 interface Props {
   onSubmit: (data: ListingInput) => void;
@@ -84,11 +84,9 @@ export default function ListingForm({ onSubmit, loading }: Props) {
             onChange={(e) => update("targetMarket", e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
-            <option>美国</option>
-            <option>欧洲</option>
-            <option>日本</option>
-            <option>东南亚</option>
-            <option>全球</option>
+            {VALID_MARKETS.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
           </select>
         </div>
         <div>
@@ -101,11 +99,9 @@ export default function ListingForm({ onSubmit, loading }: Props) {
             onChange={(e) => update("platform", e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
-            <option>Amazon</option>
-            <option>Shopify</option>
-            <option>eBay</option>
-            <option>Walmart</option>
-            <option>AliExpress</option>
+            {VALID_PLATFORMS.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
           </select>
         </div>
       </div>

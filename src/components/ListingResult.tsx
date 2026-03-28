@@ -43,7 +43,7 @@ export default function ListingResult({ data }: { data: ListingOutput }) {
   const allText = `Title:\n${data.title}\n\nBullet Points:\n${data.bulletPoints.map((b, i) => `${i + 1}. ${b}`).join("\n")}\n\nDescription:\n${data.description}\n\nKeywords:\n${data.keywords.join(", ")}`;
 
   return (
-    <div className="space-y-5" role="region" aria-label="生成结果">
+    <div className="space-y-5" role="region" aria-label="生成结果" lang="en">
       <div className="flex justify-between items-center">
         <h2 className="text-lg font-semibold text-gray-800">生成结果</h2>
         <CopyBtn text={allText} label="全部内容" />

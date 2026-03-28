@@ -17,15 +17,23 @@ function sanitize(str: string): string {
 function validateOutput(data: unknown): ListingOutput {
   if (typeof data !== "object" || data === null) throw new Error("AI返回格式异常");
   const obj = data as Record<string, unknown>;
-  if (typeof obj.title !== "string") throw new Error("AI返回缺少title字段");
-  if (!Array.isArray(obj.bulletPoints)) throw new Error("AI返回缺少bulletPoints字段");
-  if (typeof obj.description !== "string") throw new Error("AI返回缺少description字段");
-  if (!Array.isArray(obj.keywords)) throw new Error("AI返回缺少keywords字段");
+  if (typeof obj.title !== "string" || !obj.title.trim()) {
+    throw new Error("AI返回缺少title字段");
+  }
+  if (!Array.isArray(obj.bulletPoints) || obj.bulletPoints.length === 0) {
+    throw new Error("AI返回bulletPoints为空");
+  }
+  if (typeof obj.description !== "string" || !obj.description.trim()) {
+    throw new Error("AI返回缺少description字段");
+  }
+  if (!Array.isArray(obj.keywords) || obj.keywords.length === 0) {
+    throw new Error("AI返回keywords为空");
+  }
   return {
     title: obj.title,
-    bulletPoints: obj.bulletPoints.map(String),
+    bulletPoints: obj.bulletPoints.filter((b) => typeof b === "string" && b.trim()).map(String),
     description: obj.description,
-    keywords: obj.keywords.map(String),
+    keywords: obj.keywords.filter((k) => typeof k === "string" && k.trim()).map(String),
   };
 }
 
@@ -66,7 +74,11 @@ export async function generateListing(input: ListingInput): Promise<ListingOutpu
       { signal: controller.signal }
     );
 
-    const text = message.content[0].type === "text" ? message.content[0].text : "";
+    if (!message.content || message.content.length === 0 || message.content[0].type !== "text") {
+      throw new Error("AI返回内容为空，请重试");
+    }
+
+    const text = message.content[0].text;
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error("AI返回格式异常，请重试");
 
@@ -81,6 +93,11 @@ export async function generateListing(input: ListingInput): Promise<ListingOutpu
   } catch (e: unknown) {
     if (e instanceof Error && e.name === "AbortError") {
       throw new Error("AI响应超时，请重试");
+    }
+    if (e instanceof Anthropic.APIError) {
+      if (e.status === 401) throw new Error("API Key 无效，请检查配置");
+      if (e.status === 429) throw new Error("API 调用频率超限，请稍后再试");
+      throw new Error("AI服务暂时不可用，请稍后再试");
     }
     throw e;
   } finally {

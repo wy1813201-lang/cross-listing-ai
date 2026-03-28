@@ -20,3 +20,12 @@ export const AI_MODEL = "claude-sonnet-4-20250514";
 
 /** AI 最大输出 token */
 export const AI_MAX_TOKENS = 1500;
+
+/** 支持的目标市场白名单 */
+export const VALID_MARKETS = ["美国", "欧洲", "日本", "东南亚", "全球"] as const;
+
+/** 支持的销售平台白名单 */
+export const VALID_PLATFORMS = ["Amazon", "Shopify", "eBay", "Walmart", "AliExpress"] as const;
+
+export type TargetMarket = (typeof VALID_MARKETS)[number];
+export type Platform = (typeof VALID_PLATFORMS)[number];
